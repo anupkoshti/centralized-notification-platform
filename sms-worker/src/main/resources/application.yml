@@ -1,0 +1,35 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: sms-worker
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: sms-worker-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "com.notification.platform.common.events"
+        spring.json.type.mapping: "channelNotification:com.notification.platform.common.events.ChannelNotification"
+    listener:
+      ack-mode: manual
+
+logging:
+  level:
+    com.notification.platform.sms: INFO
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [SMS-WORKER] %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
